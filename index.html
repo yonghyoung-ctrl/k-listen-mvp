@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K-Listen · 페르소나 심층 인터뷰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #7C3AED;
+    --primary-dark: #6D28D9;
+    --primary-soft: #A78BFA;
+    --primary-pale: #EDE9FE;
+    --bg: #F5F3FF;
+    --bg-elev: #FFFFFF;
+    --ink: #1F1B2E;
+    --ink-soft: #4B4665;
+    --ink-faint: #8A8499;
+    --line: #E9E6F5;
+    --line-strong: #D8D2EC;
+    --accent: #F59E0B;
+    --accent-soft: #FEF3C7;
+    --success: #10B981;
+    --success-soft: #D1FAE5;
+    --pink: #EC4899;
+    --pink-soft: #FCE7F3;
+    --sans: 'Noto Sans KR', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; line-height: 1.6; min-height: 100vh; font-size: 14px; }
+
+  /* App layout */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar { width: 240px; flex-shrink: 0; background: var(--bg); border-right: 1px solid var(--line); padding: 24px 16px; display: flex; flex-direction: column; }
+  .logo { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 4px; letter-spacing: -0.02em; }
+  .logo-sub { font-size: 11px; color: var(--ink-faint); margin-bottom: 28px; letter-spacing: 0.05em; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 10px; color: var(--ink-soft); font-size: 13px; cursor: pointer; margin-bottom: 3px; transition: all 0.15s; }
+  .nav-item:hover { background: var(--primary-pale); color: var(--primary); }
+  .nav-item.active { background: var(--primary); color: white; font-weight: 600; }
+  .nav-item .ico { font-size: 16px; }
+  .nav-item .badge { margin-left: auto; background: rgba(255,255,255,0.25); padding: 1px 8px; border-radius: 100px; font-size: 11px; font-family: var(--mono); }
+  .nav-item:not(.active) .badge { background: var(--primary-pale); color: var(--primary); }
+  .nav-section { font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.1em; margin: 16px 13px 8px; font-weight: 600; }
+  .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); }
+
+  .main { flex: 1; display: flex; flex-direction: column; background: var(--bg-elev); min-width: 0; }
+  .topbar { height: 56px; border-bottom: 1px solid var(--line); padding: 0 32px; display: flex; align-items: center; gap: 16px; }
+  .topbar h1 { font-size: 16px; font-weight: 700; }
+  .topbar-spacer { flex: 1; }
+  .topbar-status { font-size: 11px; font-family: var(--mono); color: var(--ink-faint); padding: 4px 10px; border-radius: 100px; background: var(--bg); }
+  .topbar-status.ok { background: var(--success-soft); color: #047857; }
+  .topbar-status.warn { background: var(--accent-soft); color: #92400E; cursor: pointer; }
+  .content { flex: 1; padding: 32px 40px; overflow-y: auto; }
+
+  /* Common UI */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; background: var(--primary); color: white; border: none; border-radius: 10px; font-family: var(--sans); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); }
+  .btn.ghost:hover { background: var(--bg); border-color: var(--primary); color: var(--primary); }
+  .btn.sm { padding: 6px 12px; font-size: 12px; }
+  .btn.lg { padding: 14px 24px; font-size: 14px; }
+  .btn.danger { background: var(--pink); }
+  .chip { display: inline-block; padding: 3px 10px; background: var(--primary-pale); color: var(--primary); border-radius: 100px; font-size: 11px; font-weight: 500; }
+  .chip.gray { background: var(--bg); color: var(--ink-soft); }
+  .chip.gold { background: var(--accent-soft); color: #92400E; }
+  .chip.success { background: var(--success-soft); color: #047857; }
+  .chip.pink { background: var(--pink-soft); color: #BE185D; }
+
+  .input, .select, .textarea {
+    width: 100%; padding: 11px 14px; border: 1px solid var(--line-strong); border-radius: 10px;
+    font-family: var(--sans); font-size: 14px; color: var(--ink); background: var(--bg-elev);
+  }
+  .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-pale); }
+  .textarea { resize: vertical; min-height: 80px; }
+
+  h1.page-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .page-subtitle { color: var(--ink-soft); margin-bottom: 24px; font-size: 13px; }
+
+  /* Screens */
+  .screen { display: none; animation: fadeIn 0.2s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== Onboarding / API Key Modal ===== */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(31, 27, 46, 0.6); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-elev); border-radius: 20px; padding: 32px; max-width: 520px; width: 100%;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+  }
+  .modal h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.02em; }
+  .modal p { color: var(--ink-soft); margin-bottom: 20px; line-height: 1.7; font-size: 13px; }
+  .modal .steps { background: var(--bg); padding: 14px 18px; border-radius: 12px; margin-bottom: 18px; font-size: 12px; line-height: 1.8; }
+  .modal .steps strong { color: var(--primary); }
+  .modal .label { font-size: 12px; font-weight: 600; margin-bottom: 6px; display: block; }
+  .modal .modal-actions { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; }
+
+  /* ===== Persona Search / Explore ===== */
+  .filter-bar { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  .filter-bar .input { flex: 1; min-width: 220px; }
+  .filter-bar .select { width: 140px; }
+  .filter-status { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); padding: 8px 0; }
+  .filter-status.err { color: var(--pink); }
+  .filter-status .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); margin-right: 6px; }
+  .persona-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .persona-card { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 14px; padding: 18px; transition: all 0.15s; display: flex; flex-direction: column; min-height: 200px; }
+  .persona-card:hover { border-color: var(--primary-soft); box-shadow: 0 4px 16px rgba(124, 58, 237, 0.08); }
+  .persona-card.in-pool { border-color: var(--success); background: linear-gradient(135deg, var(--success-soft) 0%, var(--bg-elev) 60%); }
+  .persona-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .persona-avatar { width: 44px; height: 44px; border-radius: 50%; color: white; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+  .persona-name { font-weight: 700; font-size: 15px; line-height: 1.2; }
+  .persona-meta-row { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+  .persona-occ { font-size: 13px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink); flex: 1; }
+  .persona-actions { margin-top: 12px; display: flex; gap: 6px; }
+  .add-btn { flex: 1; padding: 8px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .add-btn:hover:not(:disabled) { background: var(--primary-dark); }
+  .add-btn.added { background: var(--success); cursor: default; }
+  .icon-btn { width: 36px; height: 36px; border: 1px solid var(--line-strong); background: var(--bg-elev); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; transition: all 0.15s; }
+  .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+  .pager { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 28px; }
+  .pager button { font-family: var(--mono); font-size: 12px; padding: 8px 14px; background: transparent; border: 1px solid var(--line-strong); color: var(--ink); cursor: pointer; border-radius: 8px; }
+  .pager button:hover:not(:disabled) { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .pager button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .pager .page-info { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); margin: 0 12px; }
+
+  /* Skeleton */
+  .skel-card { background: var(--bg-elev); padding: 18px; min-height: 200px; border-radius: 14px; border: 1px solid var(--line); }
+  .skel-line { background: var(--line); height: 12px; border-radius: 4px; margin-bottom: 10px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+  /* ===== Persona Detail Modal ===== */
+  .detail-modal { max-width: 760px; max-height: 85vh; overflow-y: auto; padding: 36px; }
+  .detail-header { display: flex; gap: 16px; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .detail-header .persona-avatar { width: 60px; height: 60px; font-size: 22px; }
+  .detail-name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .detail-meta { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+  .detail-demo { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; padding: 16px; background: var(--bg); border-radius: 12px; margin-bottom: 24px; }
+  .demo-label { font-size: 10px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; }
+  .demo-value { font-size: 13px; font-weight: 500; }
+  .narrative { margin-bottom: 20px; }
+  .narrative-label { font-size: 11px; color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--primary-pale); }
+  .narrative-text { font-size: 13px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; }
+  .modal-close-btn { position: sticky; top: 0; float: right; background: var(--bg); border: 1px solid var(--line-strong); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .modal-close-btn:hover { background: var(--ink); color: var(--bg); }
+
+  /* ===== Pool ===== */
+  .pool-empty { padding: 60px 24px; text-align: center; color: var(--ink-faint); background: var(--bg); border-radius: 16px; }
+  .pool-empty h3 { color: var(--ink); margin-bottom: 8px; font-size: 18px; }
+  .pool-list { display: flex; flex-direction: column; gap: 10px; }
+  .pool-row { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 14px; }
+  .pool-row .persona-avatar { width: 42px; height: 42px; font-size: 15px; }
+  .pool-row .info { flex: 1; min-width: 0; }
+  .pool-row .name { font-weight: 600; font-size: 14px; }
+  .pool-row .meta { font-size: 12px; color: var(--ink-soft); }
+
+  /* ===== Interview Chat ===== */
+  .chat-screen { display: grid; grid-template-columns: 1fr 300px; gap: 16px; height: calc(100vh - 130px); min-height: 500px; }
+  .chat-main { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+  .chat-header { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; background: var(--bg); }
+  .chat-header .persona-avatar { width: 36px; height: 36px; font-size: 13px; }
+  .chat-header .info { flex: 1; }
+  .chat-header .info .name { font-weight: 700; font-size: 14px; }
+  .chat-header .info .meta { font-size: 11px; color: var(--ink-soft); }
+  .chat-body { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 4px; }
+  .msg-group { margin-bottom: 12px; }
+  .msg { max-width: 80%; padding: 11px 15px; border-radius: 16px; font-size: 13.5px; line-height: 1.6; word-wrap: break-word; }
+  .msg.persona { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 4px; margin-left: auto; }
+  .msg.system { background: var(--accent-soft); color: #92400E; align-self: center; font-size: 11px; padding: 6px 14px; border-radius: 100px; font-family: var(--mono); }
+  .msg-time { font-size: 10px; color: var(--ink-faint); margin: 3px 4px 0; font-family: var(--mono); }
+  .msg-time.right { text-align: right; }
+  .msg-loading { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--bg); border-radius: 16px; align-self: flex-start; }
+  .msg-loading .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint); animation: bounce 1.4s ease-in-out infinite; }
+  .msg-loading .dot:nth-child(2) { animation-delay: 0.2s; }
+  .msg-loading .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-6px); opacity: 1; } }
+
+  .chat-input-area { padding: 14px 16px; border-top: 1px solid var(--line); background: var(--bg-elev); }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input { flex: 1; padding: 11px 15px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 13.5px; font-family: var(--sans); resize: none; max-height: 120px; min-height: 44px; line-height: 1.5; }
+  .chat-input:focus { outline: none; border-color: var(--primary); }
+  .send-btn { padding: 0 18px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 13px; }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .chat-tip { font-size: 11px; color: var(--ink-faint); margin-top: 6px; padding: 0 4px; }
+
+  /* Chat sidebar */
+  .chat-side { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+  .side-panel { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .side-panel h3 { font-size: 11px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .side-panel .small { font-size: 12px; line-height: 1.7; color: var(--ink-soft); }
+  .mom-list { font-size: 12px; line-height: 1.8; }
+  .mom-list .label { font-weight: 600; margin-bottom: 4px; }
+  .mom-list .bad { color: var(--pink); font-style: italic; }
+  .mom-list .good { color: var(--success); }
+  .mom-list .item { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .mom-list .item:last-child { border-bottom: none; }
+  .live-check { font-size: 12px; line-height: 1.8; }
+  .live-check .row { display: flex; gap: 8px; padding: 4px 0; }
+  .live-check .row .indicator { width: 16px; flex-shrink: 0; font-size: 11px; }
+  .live-check .row.good .indicator { color: var(--success); }
+  .live-check .row.warn .indicator { color: var(--accent); }
+  .live-check .row.bad .indicator { color: var(--pink); }
+  .end-interview-btn { width: 100%; padding: 11px; background: var(--ink); color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 12.5px; }
+  .end-interview-btn:hover { background: var(--primary-dark); }
+
+  /* ===== Analysis ===== */
+  .analysis-hero { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 20px; display: flex; align-items: center; gap: 16px; }
+  .analysis-hero .persona-avatar { width: 56px; height: 56px; font-size: 18px; }
+  .analysis-hero .info { flex: 1; }
+  .analysis-hero .name { font-weight: 700; font-size: 18px; }
+  .analysis-hero .meta { font-size: 12px; color: var(--ink-soft); margin-top: 2px; font-family: var(--mono); }
+  .analysis-loading { text-align: center; padding: 60px; color: var(--ink-soft); }
+  .analysis-loading .spinner { display: inline-block; width: 32px; height: 32px; border: 3px solid var(--line); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .insight-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+  .insight-card { background: var(--bg); padding: 18px; border-radius: 12px; border-left: 3px solid var(--primary); }
+  .insight-card.pain { border-color: var(--pink); }
+  .insight-card.solution { border-color: var(--success); }
+  .insight-card.willingness { border-color: var(--accent); }
+  .insight-card.trigger { border-color: var(--primary); }
+  .insight-card .title { font-size: 11px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .insight-card .content { font-size: 13px; line-height: 1.6; }
+
+  .quote-block { background: var(--bg); padding: 16px 20px; border-radius: 12px; border-left: 4px solid var(--primary-soft); margin: 10px 0; font-size: 13px; font-style: italic; color: var(--ink-soft); }
+  .quote-block .source { font-style: normal; font-size: 11px; color: var(--ink-faint); margin-top: 8px; font-family: var(--mono); }
+
+  .momtest-eval { background: var(--bg); padding: 18px; border-radius: 12px; margin-bottom: 20px; }
+  .momtest-eval .score { font-family: var(--mono); font-size: 36px; font-weight: 800; color: var(--primary); }
+  .momtest-eval .score-label { font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; }
+  .momtest-eval .grade-bar { height: 8px; background: var(--bg-elev); border-radius: 100px; margin: 12px 0; overflow: hidden; }
+  .momtest-eval .grade-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--accent), var(--success)); border-radius: 100px; }
+  .momtest-tips { font-size: 12px; line-height: 1.8; color: var(--ink-soft); }
+  .momtest-tips .tip { padding: 6px 0; border-bottom: 1px solid var(--bg-elev); }
+  .momtest-tips .tip:last-child { border-bottom: none; }
+
+  .section-title { font-size: 17px; font-weight: 700; margin: 24px 0 12px; }
+
+  .empty-state { padding: 80px 24px; text-align: center; color: var(--ink-faint); }
+  .empty-state h3 { color: var(--ink); margin-bottom: 8px; font-size: 18px; }
+  .empty-state .btn { margin-top: 16px; }
+
+  @media (max-width: 980px) {
+    .sidebar { display: none; }
+    .chat-screen { grid-template-columns: 1fr; }
+    .insight-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">K-Listen</div>
+    <div class="logo-sub">PERSONA INTERVIEW · MVP</div>
+
+    <div class="nav-item" data-route="explore">
+      <span class="ico">🔍</span> 페르소나 탐색
+    </div>
+    <div class="nav-item" data-route="pool">
+      <span class="ico">📋</span> 내 풀 <span class="badge" id="navPoolCount">0</span>
+    </div>
+
+    <div class="nav-section">진행 상태</div>
+    <div class="nav-item" data-route="ongoing">
+      <span class="ico">💬</span> 진행 중 <span class="badge" id="navOngoingCount">0</span>
+    </div>
+    <div class="nav-item" data-route="completed">
+      <span class="ico">✓</span> 완료된 인터뷰 <span class="badge" id="navCompletedCount">0</span>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="nav-item" id="settingsBtn">
+        <span class="ico">⚙</span> 설정
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">페르소나 탐색</h1>
+      <div class="topbar-spacer"></div>
+      <span class="topbar-status" id="apiStatus">API 미설정</span>
+    </div>
+
+    <div class="content">
+
+      <!-- =========== SCREEN: EXPLORE =========== -->
+      <section class="screen" id="screen-explore">
+        <h1 class="page-title">페르소나 탐색</h1>
+        <p class="page-subtitle">700만 한국인 페르소나 (NVIDIA Nemotron-Personas-Korea) 중에서 인터뷰 대상을 모집하세요.</p>
+
+        <div class="filter-bar">
+          <input type="text" class="input" id="searchInput" placeholder="키워드 검색 (직업·관심사·서술 페르소나 전체)">
+          <select class="select" id="sexFilter">
+            <option value="">성별 전체</option>
+            <option value="여자">여성</option>
+            <option value="남자">남성</option>
+          </select>
+          <select class="select" id="ageFilter">
+            <option value="">연령 전체</option>
+            <option value="20-29">20대</option>
+            <option value="30-39">30대</option>
+            <option value="40-49">40대</option>
+            <option value="50-59">50대</option>
+            <option value="60-99">60대+</option>
+          </select>
+          <button class="btn" id="searchBtn">조회</button>
+          <button class="btn ghost" id="resetBtn">초기화</button>
+        </div>
+
+        <div class="filter-status">
+          <span class="dot"></span>
+          <span id="filterStatusText">준비 중…</span>
+        </div>
+
+        <div class="persona-grid" id="personaGrid"></div>
+        <div class="pager" id="pager" style="display:none;">
+          <button id="prevBtn">← 이전</button>
+          <span class="page-info" id="pageInfo">— / —</span>
+          <button id="nextBtn">다음 →</button>
+        </div>
+      </section>
+
+      <!-- =========== SCREEN: POOL =========== -->
+      <section class="screen" id="screen-pool">
+        <h1 class="page-title">내 페르소나 풀</h1>
+        <p class="page-subtitle">탐색에서 추가한 페르소나들이에요. 클릭하면 인터뷰를 시작할 수 있어요.</p>
+        <div id="poolContent"></div>
+      </section>
+
+      <!-- =========== SCREEN: ONGOING =========== -->
+      <section class="screen" id="screen-ongoing">
+        <h1 class="page-title">진행 중인 인터뷰</h1>
+        <p class="page-subtitle">중단된 인터뷰는 여기서 이어갈 수 있어요.</p>
+        <div id="ongoingContent"></div>
+      </section>
+
+      <!-- =========== SCREEN: COMPLETED =========== -->
+      <section class="screen" id="screen-completed">
+        <h1 class="page-title">완료된 인터뷰</h1>
+        <p class="page-subtitle">분석이 완료된 인터뷰 기록. 클릭하면 분석 결과를 다시 볼 수 있어요.</p>
+        <div id="completedContent"></div>
+      </section>
+
+      <!-- =========== SCREEN: CHAT =========== -->
+      <section class="screen" id="screen-chat">
+        <div style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+          <button class="btn ghost sm" id="backToPoolBtn">← 풀로 돌아가기</button>
+          <span class="topbar-status" id="chatTimer">⏱ 00:00</span>
+        </div>
+        <div class="chat-screen">
+          <div class="chat-main">
+            <div class="chat-header" id="chatHeader"></div>
+            <div class="chat-body" id="chatBody"></div>
+            <div class="chat-input-area">
+              <div class="chat-input-row">
+                <textarea class="chat-input" id="chatInput" placeholder="질문을 입력하세요... (Ctrl+Enter로 전송)" rows="1"></textarea>
+                <button class="send-btn" id="sendBtn">전송</button>
+              </div>
+              <div class="chat-tip">💡 과거·구체적 경험을 묻는 게 좋은 질문이에요. "최근에 ~한 적 있나요?", "그때 어떻게 하셨어요?"</div>
+            </div>
+          </div>
+
+          <div class="chat-side">
+            <div class="side-panel">
+              <h3>🎯 실시간 인터뷰 품질</h3>
+              <div class="live-check" id="liveCheck">
+                <div class="row warn"><span class="indicator">○</span><span>인터뷰 시작 직후엔 가벼운 라포부터</span></div>
+              </div>
+            </div>
+
+            <div class="side-panel">
+              <h3>📋 Mom Test 원칙</h3>
+              <div class="mom-list">
+                <div class="item">
+                  <div class="bad">✗ "이런 앱 있으면 쓰실래요?"</div>
+                  <div class="good">✓ "비슷한 문제 겪으신 적 있나요?"</div>
+                </div>
+                <div class="item">
+                  <div class="bad">✗ "얼마나 지불하실래요?"</div>
+                  <div class="good">✓ "그 문제 해결하려고 어떻게 하셨어요?"</div>
+                </div>
+                <div class="item">
+                  <div class="bad">✗ "이 기능 마음에 드세요?"</div>
+                  <div class="good">✓ "가장 불편했던 점은 뭐였어요?"</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-panel">
+              <h3>📊 발견 체크리스트</h3>
+              <div class="live-check">
+                <div class="row" id="check-pain"><span class="indicator">○</span><span>핵심 문제 파악</span></div>
+                <div class="row" id="check-solution"><span class="indicator">○</span><span>현재 대처 방식</span></div>
+                <div class="row" id="check-willingness"><span class="indicator">○</span><span>지불 의향·태도</span></div>
+                <div class="row" id="check-trigger"><span class="indicator">○</span><span>결정 트리거</span></div>
+              </div>
+            </div>
+
+            <button class="end-interview-btn" id="endInterviewBtn">인터뷰 종료 후 분석</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========== SCREEN: ANALYSIS =========== -->
+      <section class="screen" id="screen-analysis">
+        <div style="margin-bottom: 14px;">
+          <button class="btn ghost sm" id="backFromAnalysisBtn">← 돌아가기</button>
+        </div>
+        <div id="analysisContent"></div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- =========== Modal: Persona Detail =========== -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal detail-modal" id="detailModalContent"></div>
+</div>
+
+<!-- =========== Modal: API Key Setup =========== -->
+<div class="modal-backdrop" id="apiModal">
+  <div class="modal">
+    <h2>🔑 LLM API 키 설정</h2>
+    <p>K-Listen은 LLM을 사용해서 페르소나와 대화합니다. <strong>키는 이 브라우저에만 저장</strong>되고 외부로 전송되지 않습니다.</p>
+
+    <div style="display: flex; gap: 4px; background: var(--bg); padding: 5px; border-radius: 12px; margin-bottom: 18px;">
+      <button id="provOpenRouter" class="provider-tab" style="flex:1; padding: 10px 6px; background: var(--bg-elev); color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 12px;">🌐 OpenRouter<br><span style="font-size:10px;font-weight:400;color:var(--ink-soft);">모든 모델 한 키로 (추천)</span></button>
+      <button id="provClaude" class="provider-tab" style="flex:1; padding: 10px 6px; background: transparent; color: var(--ink-soft); border: 1px solid transparent; border-radius: 8px; font-weight: 500; cursor: pointer; font-size: 12px;">🎭 Claude<br><span style="font-size:10px;font-weight:400;">Anthropic 직접</span></button>
+      <button id="provGemini" class="provider-tab" style="flex:1; padding: 10px 6px; background: transparent; color: var(--ink-soft); border: 1px solid transparent; border-radius: 8px; font-weight: 500; cursor: pointer; font-size: 12px;">⚡ Gemini<br><span style="font-size:10px;font-weight:400;">Google 직접</span></button>
+    </div>
+
+    <div id="openrouterInstructions" class="steps">
+      <strong>1.</strong> <a href="https://openrouter.ai/keys" target="_blank" rel="noopener" style="color: var(--primary);">openrouter.ai/keys</a> 접속<br>
+      <strong>2.</strong> "Create Key" 클릭<br>
+      <strong>3.</strong> 생성된 키 (sk-or-v1-...) 복사 → 아래 입력<br>
+      <strong>※</strong> Claude·Gemini·GPT를 키 하나로 호출, 모델 자유 전환
+    </div>
+    <div id="claudeInstructions" class="steps" style="display:none;">
+      <strong>1.</strong> <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener" style="color: var(--primary);">platform.claude.com/settings/keys</a> 접속<br>
+      <strong>2.</strong> "Create Key" 클릭 (Anthropic 계정 필요)<br>
+      <strong>3.</strong> 생성된 키 (sk-ant-...) 복사 → 아래 입력
+    </div>
+    <div id="geminiInstructions" class="steps" style="display:none;">
+      <strong>1.</strong> <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color: var(--primary);">aistudio.google.com/app/apikey</a> 접속<br>
+      <strong>2.</strong> "Create API Key" 클릭 (Google 계정 필요)<br>
+      <strong>3.</strong> 생성된 키 (AIzaSy...) 복사 → 아래 입력<br>
+      <strong>※</strong> 무료 티어 한도 빡빡 — 분당 토큰 제한으로 인터뷰 끊김 가능
+    </div>
+
+    <label class="label">API Key</label>
+    <input type="text" class="input" id="apiKeyInput" placeholder="sk-or-v1-..." style="font-family: var(--mono); font-size: 12px;">
+
+    <div id="modelSelectorRow" style="margin-top: 14px;">
+      <label class="label">사용할 모델</label>
+      <select class="select" id="modelSelector" style="font-family: var(--sans); font-size: 12.5px;"></select>
+      <div style="font-size: 11px; color: var(--ink-faint); margin-top: 6px;" id="modelCostHint"></div>
+    </div>
+
+    <div style="margin-top: 14px; padding: 10px 14px; background: var(--accent-soft); border-radius: 10px; font-size: 11px; color: #92400E; line-height: 1.6;" id="providerWarning">
+      ⚠ <strong>키는 프로바이더별로 형식이 달라요.</strong> OpenRouter <code>sk-or-v1-...</code>, Claude <code>sk-ant-...</code>, Gemini <code>AIzaSy...</code>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn ghost" id="apiSkipBtn">나중에</button>
+      <button class="btn" id="apiSaveBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ============= STATE =============
+const DATASET = "nvidia/Nemotron-Personas-Korea";
+const CONFIG = "default";
+const SPLIT = "train";
+const PAGE_SIZE = 24;
+const API_BASE = "https://datasets-server.huggingface.co";
+const SEARCHABLE_COLS = ["persona","professional_persona","occupation","hobbies_and_interests","career_goals_and_ambitions","family_persona","cultural_background","skills_and_expertise"];
+const GEMINI_MODEL = "gemini-2.0-flash";
+const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const CLAUDE_MODEL = "claude-sonnet-4-6";
+const CLAUDE_ENDPOINT = "https://api.anthropic.com/v1/messages";
+const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
+const OPENROUTER_MODELS = [
+  { id: 'anthropic/claude-sonnet-4.6', label: 'Claude Sonnet 4.6 — 페르소나 일관성 강함 (추천)', cost: '~$3/M in, $15/M out' },
+  { id: 'anthropic/claude-opus-4.6', label: 'Claude Opus 4.6 — 최고 품질, 비쌈', cost: '~$15/M in, $75/M out' },
+  { id: 'google/gemini-2.5-flash', label: 'Gemini 2.5 Flash — 빠르고 저렴', cost: '~$0.30/M in, $2.50/M out' },
+  { id: 'google/gemini-2.0-flash-exp:free', label: 'Gemini 2.0 Flash — 무료 (한도 있음)', cost: 'Free tier' },
+  { id: 'openai/gpt-4o', label: 'GPT-4o — 비교용', cost: '~$2.50/M in, $10/M out' },
+];
+const DEFAULT_OPENROUTER_MODEL = 'anthropic/claude-sonnet-4.6';
+
+const fieldGuesses = {
+  uuid: ["uuid","id"], name: ["name","이름"], age: ["age","나이"], sex: ["sex","성별"],
+  occupation: ["occupation","직업"], region: ["district","province","region","지역","location"],
+  education: ["education_level","education","학력"], family: ["family_type","marital_status","가족유형","household_type"],
+};
+const narrativeFields = [
+  { key: "persona", label: "종합 페르소나" },
+  { key: "professional_persona", label: "직업 페르소나" },
+  { key: "career_goals_and_ambitions", label: "커리어 목표·야망" },
+  { key: "hobbies_and_interests", label: "취미·관심사" },
+  { key: "family_persona", label: "가족 페르소나" },
+  { key: "cultural_background", label: "문화적 배경" },
+  { key: "skills_and_expertise", label: "역량·전문성" },
+];
+
+const STORAGE_KEY = "k-listen-v1";
+let state = {
+  apiKey: null,
+  provider: 'openrouter',  // 'claude' | 'gemini' | 'openrouter'
+  openrouterModel: 'anthropic/claude-sonnet-4.6',
+  pool: [],          // persona objects
+  interviews: [],    // { id, personaUuid, personaSnapshot, status: 'ongoing'|'completed', startedAt, endedAt, messages: [], analysis: null }
+  ui: {
+    route: 'explore',
+    explore: { page: 0, query: '', sex: '', age: '', totalRows: 0, rows: [] },
+    currentChatId: null,
+    currentAnalysisId: null,
+  }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state.apiKey = parsed.apiKey || null;
+      state.provider = parsed.provider || 'openrouter';
+      state.openrouterModel = parsed.openrouterModel || DEFAULT_OPENROUTER_MODEL;
+      state.pool = parsed.pool || [];
+      state.interviews = parsed.interviews || [];
+    }
+  } catch (e) { console.error('loadState', e); }
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      apiKey: state.apiKey,
+      provider: state.provider,
+      openrouterModel: state.openrouterModel,
+      pool: state.pool,
+      interviews: state.interviews
+    }));
+  } catch (e) { console.error('saveState', e); }
+}
+
+// ============= UTILITIES =============
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+function pick(row, candidates) { for (const k of candidates) if (row && row[k] != null && row[k] !== "") return row[k]; return null; }
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function avatarColor(seed) {
+  const palettes = [
+    ['#7C3AED', '#EC4899'], ['#F59E0B', '#EC4899'], ['#10B981', '#7C3AED'],
+    ['#A78BFA', '#10B981'], ['#EC4899', '#F59E0B'], ['#7C3AED', '#10B981']
+  ];
+  const idx = (seed?.charCodeAt(0) || 0) % palettes.length;
+  return `linear-gradient(135deg, ${palettes[idx][0]}, ${palettes[idx][1]})`;
+}
+function avatarInitial(name) { return (name || '?').charAt(0); }
+function fmtTime(ts) {
+  const d = new Date(ts);
+  return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+}
+function fmtDate(ts) {
+  const d = new Date(ts); const now = new Date();
+  const diffH = (now - d) / 36e5;
+  if (diffH < 1) return `${Math.floor(diffH * 60)}분 전`;
+  if (diffH < 24) return `${Math.floor(diffH)}시간 전`;
+  return `${d.getMonth()+1}/${d.getDate()}`;
+}
+function fmtDuration(ms) {
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60); const ss = s % 60;
+  return `${m.toString().padStart(2,'0')}:${ss.toString().padStart(2,'0')}`;
+}
+
+// ============= ROUTING =============
+function route(name) {
+  state.ui.route = name;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(`screen-${name}`)?.classList.add('active');
+  document.querySelectorAll('.nav-item[data-route]').forEach(n => {
+    n.classList.toggle('active', n.dataset.route === name);
+  });
+  const titles = { explore: '페르소나 탐색', pool: '내 풀', ongoing: '진행 중 인터뷰', completed: '완료된 인터뷰', chat: '인터뷰 진행 중', analysis: '인터뷰 분석' };
+  $('pageTitle').textContent = titles[name] || '';
+  if (name === 'pool') renderPool();
+  if (name === 'ongoing') renderOngoing();
+  if (name === 'completed') renderCompleted();
+  window.scrollTo({ top: 0 });
+}
+
+// ============= NAV BADGES =============
+function updateNavBadges() {
+  $('navPoolCount').textContent = state.pool.length;
+  $('navOngoingCount').textContent = state.interviews.filter(i => i.status === 'ongoing').length;
+  $('navCompletedCount').textContent = state.interviews.filter(i => i.status === 'completed').length;
+}
+
+// ============= API KEY MODAL =============
+function showApiModal() {
+  $('apiModal').classList.add('open');
+  $('apiKeyInput').value = state.apiKey || '';
+  populateModelSelector();
+  updateProviderUI();
+  $('apiKeyInput').focus();
+}
+function hideApiModal() { $('apiModal').classList.remove('open'); }
+
+function populateModelSelector() {
+  const sel = $('modelSelector');
+  sel.innerHTML = '';
+  for (const m of OPENROUTER_MODELS) {
+    const opt = document.createElement('option');
+    opt.value = m.id;
+    opt.textContent = m.label;
+    opt.dataset.cost = m.cost;
+    if (m.id === state.openrouterModel) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  updateModelCostHint();
+}
+function updateModelCostHint() {
+  const sel = $('modelSelector');
+  const opt = sel.options[sel.selectedIndex];
+  $('modelCostHint').textContent = opt ? `💰 ${opt.dataset.cost}` : '';
+}
+
+function updateProviderUI() {
+  const setTab = (id, active) => {
+    $(id).style.background = active ? 'var(--bg-elev)' : 'transparent';
+    $(id).style.color = active ? 'var(--primary)' : 'var(--ink-soft)';
+    $(id).style.borderColor = active ? 'var(--primary)' : 'transparent';
+    $(id).style.fontWeight = active ? '600' : '500';
+  };
+  setTab('provOpenRouter', state.provider === 'openrouter');
+  setTab('provClaude', state.provider === 'claude');
+  setTab('provGemini', state.provider === 'gemini');
+
+  $('openrouterInstructions').style.display = state.provider === 'openrouter' ? 'block' : 'none';
+  $('claudeInstructions').style.display = state.provider === 'claude' ? 'block' : 'none';
+  $('geminiInstructions').style.display = state.provider === 'gemini' ? 'block' : 'none';
+
+  // Model selector only for OpenRouter
+  $('modelSelectorRow').style.display = state.provider === 'openrouter' ? 'block' : 'none';
+
+  // Placeholder per provider
+  const placeholders = { openrouter: 'sk-or-v1-...', claude: 'sk-ant-api03-...', gemini: 'AIzaSy...' };
+  $('apiKeyInput').placeholder = placeholders[state.provider];
+}
+
+function providerLabel() {
+  if (state.provider === 'openrouter') {
+    const m = OPENROUTER_MODELS.find(x => x.id === state.openrouterModel);
+    const shortName = m ? m.label.split('—')[0].trim() : state.openrouterModel;
+    return `OpenRouter · ${shortName}`;
+  }
+  if (state.provider === 'claude') return 'Claude';
+  return 'Gemini';
+}
+
+function updateApiStatus() {
+  const label = providerLabel();
+  if (state.apiKey) {
+    $('apiStatus').textContent = `✓ ${label}`;
+    $('apiStatus').className = 'topbar-status ok';
+    $('apiStatus').onclick = () => showApiModal();
+  } else {
+    $('apiStatus').textContent = '⚠ API 키 설정';
+    $('apiStatus').className = 'topbar-status warn';
+    $('apiStatus').onclick = () => showApiModal();
+  }
+}
+
+$('provOpenRouter').addEventListener('click', () => { state.provider = 'openrouter'; updateProviderUI(); });
+$('provClaude').addEventListener('click', () => { state.provider = 'claude'; updateProviderUI(); });
+$('provGemini').addEventListener('click', () => { state.provider = 'gemini'; updateProviderUI(); });
+$('modelSelector')?.addEventListener('change', (e) => {
+  state.openrouterModel = e.target.value;
+  updateModelCostHint();
+});
+
+$('apiSaveBtn').addEventListener('click', () => {
+  const v = $('apiKeyInput').value.trim();
+  if (v) { state.apiKey = v; }
+  saveState();
+  updateApiStatus();
+  hideApiModal();
+});
+$('apiSkipBtn').addEventListener('click', hideApiModal);
+$('settingsBtn').addEventListener('click', showApiModal);
+
+// ============= EXPLORE: PERSONA SEARCH =============
+function buildWhere() {
+  const ex = state.ui.explore;
+  const parts = [];
+  if (ex.query) {
+    const q = ex.query.replace(/'/g, "''");
+    parts.push("(" + SEARCHABLE_COLS.map(c => `"${c}" ILIKE '%${q}%'`).join(" OR ") + ")");
+  }
+  if (ex.sex) parts.push(`"sex"='${ex.sex}'`);
+  if (ex.age) {
+    const [lo, hi] = ex.age.split("-");
+    parts.push(`"age">=${lo} AND "age"<=${hi}`);
+  }
+  return parts.join(" AND ");
+}
+
+function setFilterStatus(text, isErr = false) {
+  $('filterStatusText').textContent = text;
+  $('filterStatusText').parentElement.className = 'filter-status' + (isErr ? ' err' : '');
+}
+
+function showSearchSkeleton() {
+  const grid = $('personaGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const sk = document.createElement('div');
+    sk.className = 'skel-card';
+    sk.innerHTML = `<div class="skel-line" style="width:30%"></div><div class="skel-line" style="width:60%;height:18px"></div><div class="skel-line" style="width:40%"></div><div class="skel-line" style="width:80%;margin-top:auto"></div>`;
+    grid.appendChild(sk);
+  }
+}
+
+async function fetchPersonas() {
+  // Early check: file:// protocol blocks cross-origin fetches
+  if (location.protocol === 'file:') {
+    setFilterStatus('⚠ file:// 로 열려 있어요 — 브라우저가 외부 API를 차단합니다', true);
+    $('personaGrid').innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1;">
+        <h3>🔧 로컬 서버로 다시 열어주세요</h3>
+        <p>file:// 로는 브라우저가 HuggingFace API 호출을 막아요 (CORS 정책).<br><br>
+        <strong>해결법:</strong> 이 파일이 있는 폴더에서 터미널 열고 ↓</p>
+        <pre style="background:var(--bg);padding:12px;border-radius:8px;font-family:var(--mono);font-size:12px;display:inline-block;margin:12px 0;text-align:left;">python3 -m http.server 8000</pre>
+        <p>그런 다음 브라우저 주소창에:<br>
+        <code style="background:var(--bg);padding:4px 8px;border-radius:6px;font-family:var(--mono);">http://localhost:8000/k_listen_mvp.html</code></p>
+      </div>
+    `;
+    $('pager').style.display = 'none';
+    return;
+  }
+
+  const ex = state.ui.explore;
+  const offset = ex.page * PAGE_SIZE;
+  const where = buildWhere();
+  const hasFilter = where.length > 0;
+  const url = hasFilter
+    ? `${API_BASE}/filter?dataset=${encodeURIComponent(DATASET)}&config=${CONFIG}&split=${SPLIT}&where=${encodeURIComponent(where)}&offset=${offset}&length=${PAGE_SIZE}`
+    : `${API_BASE}/rows?dataset=${encodeURIComponent(DATASET)}&config=${CONFIG}&split=${SPLIT}&offset=${offset}&length=${PAGE_SIZE}`;
+  setFilterStatus(hasFilter ? '조건 조회 중...' : '데이터 불러오는 중...');
+  showSearchSkeleton();
+  console.log('[K-Listen] Fetching:', url);
+  try {
+    const r = await fetch(url);
+    if (!r.ok) {
+      const body = await r.text().catch(() => '');
+      console.error('[K-Listen] API Error', r.status, body);
+      // 500 errors from HuggingFace are almost always index-building
+      if (r.status === 500 || body.includes('index is loading') || body.includes('not ready') || body.includes('being built') || body.includes('computing')) {
+        setFilterStatus('HuggingFace 인덱스 구축 중 (또는 서버 일시 오류). 1~5분 후 재시도하세요.', true);
+        $('personaGrid').innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <h3>🔄 인덱스 구축 중일 가능성</h3>
+            <p>이 필터 조합이 처음 사용되어 HuggingFace가 인덱스를 만들고 있어요.<br>
+            보통 1~5분 걸리고, 완료되면 모든 검색이 빨라집니다.</p>
+            <p style="margin-top:12px;font-size:11px;color:var(--ink-faint);">
+              상세 응답: <code style="background:var(--bg);padding:2px 6px;border-radius:4px;">${escapeHtml(body.slice(0, 300))}</code>
+            </p>
+            <div style="margin-top:16px; display:flex; gap:8px; justify-content:center;">
+              <button class="btn" onclick="fetchPersonas();">지금 재시도</button>
+              <button class="btn ghost" onclick="state.ui.explore.query='';state.ui.explore.sex='';state.ui.explore.age='';state.ui.explore.page=0;document.getElementById('searchInput').value='';document.getElementById('sexFilter').value='';document.getElementById('ageFilter').value='';fetchPersonas();">필터 끄고 전체 둘러보기</button>
+            </div>
+          </div>`;
+        $('pager').style.display = 'none';
+        return;
+      }
+      // Try to parse JSON error
+      let parsedBody = body;
+      try { const j = JSON.parse(body); parsedBody = j.error || j.message || JSON.stringify(j); } catch {}
+      throw new Error(`HTTP ${r.status} — ${parsedBody.slice(0, 400)}`);
+    }
+    const data = await r.json();
+    ex.totalRows = data.num_rows_total || 0;
+    ex.rows = (data.rows || []).map(x => {
+      const row = x.row;
+      // Dataset doesn't have a 'name' column. Names are embedded in narrative text
+      // as "{이름} 씨는...". Extract here so the rest of the code works as if name existed.
+      if (!row.name) {
+        const sources = [row.persona, row.professional_persona, row.family_persona];
+        for (const src of sources) {
+          if (!src) continue;
+          const m = src.match(/([가-힣]{2,4})\s*씨/);
+          if (m) { row.name = m[1]; break; }
+        }
+      }
+      return row;
+    });
+    renderPersonaGrid(ex.rows);
+    let summary = hasFilter ? `${ex.totalRows.toLocaleString()}건 매칭` : `총 ${ex.totalRows.toLocaleString()}건 중 ${offset+1}–${Math.min(offset+PAGE_SIZE, ex.totalRows)}`;
+    setFilterStatus(summary);
+    updatePager();
+  } catch (e) {
+    let diagnosis = e.message;
+    let extra = '';
+    if (e.message.includes('Failed to fetch') || e.message.includes('NetworkError')) {
+      diagnosis = '네트워크 오류 — HuggingFace 서버에 도달 못 함';
+      extra = `
+        <p><strong>가능한 원인:</strong></p>
+        <ul style="text-align:left;display:inline-block;line-height:1.8;">
+          <li>광고 차단기·트래커 차단 확장 프로그램이 막고 있을 가능성 (Brave Shields, uBlock, AdGuard 등)</li>
+          <li>회사·학교 네트워크에서 HuggingFace 차단</li>
+          <li>VPN/프록시 사용 중</li>
+          <li>일시적 인터넷 끊김</li>
+        </ul>
+        <p style="margin-top:12px;"><strong>시도:</strong> 시크릿 창에서 열기 / 다른 브라우저(Chrome 등) / VPN 끄기</p>
+        <p style="margin-top:8px;">개발자 도구(F12) → Network 탭에서 빨간 요청을 보시면 정확한 원인이 보여요.</p>
+      `;
+    } else if (e.message.includes('422')) {
+      extra = `
+        <p style="margin-top:12px;"><strong>HTTP 422 — 쿼리 거부됨</strong></p>
+        <ul style="text-align:left;display:inline-block;line-height:1.8;">
+          <li>인덱스가 아직 안 만들어진 조건일 수 있어요 (보통 1~5분 후 가능)</li>
+          <li>검색어에 특수문자가 있는지 확인 (큰따옴표·백슬래시 등)</li>
+          <li>아래 "필터 모두 끄고 재시도" 버튼으로 빈 검색이 작동하는지 먼저 확인</li>
+        </ul>
+        <p style="margin-top:12px;">상세 응답: <code style="font-size:11px;background:var(--bg);padding:2px 6px;border-radius:4px;">${escapeHtml(e.message)}</code></p>
+        <button class="btn" style="margin-top:12px;" onclick="state.ui.explore.query='';state.ui.explore.sex='';state.ui.explore.age='';state.ui.explore.page=0;document.getElementById('searchInput').value='';document.getElementById('sexFilter').value='';document.getElementById('ageFilter').value='';fetchPersonas();">필터 모두 끄고 재시도</button>
+      `;
+    }
+    setFilterStatus(`오류: ${diagnosis}`, true);
+    $('personaGrid').innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>데이터 로딩 실패</h3><p>${escapeHtml(diagnosis)}</p>${extra}</div>`;
+  }
+}
+
+function renderPersonaGrid(rows) {
+  const grid = $('personaGrid');
+  grid.innerHTML = '';
+  if (!rows.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>결과 없음</h3><p>다른 키워드나 조건을 시도해보세요.</p></div>';
+    $('pager').style.display = 'none';
+    return;
+  }
+  rows.forEach(row => {
+    const uuid = pick(row, fieldGuesses.uuid);
+    const name = pick(row, fieldGuesses.name) || '—';
+    const age = pick(row, fieldGuesses.age) || '?';
+    const sex = pick(row, fieldGuesses.sex) || '?';
+    const occ = pick(row, fieldGuesses.occupation) || '직업 미상';
+    const inPool = state.pool.some(p => p.uuid === uuid);
+    const card = document.createElement('div');
+    card.className = 'persona-card' + (inPool ? ' in-pool' : '');
+    card.innerHTML = `
+      <div class="persona-header">
+        <div class="persona-avatar" style="background:${avatarColor(uuid)}">${escapeHtml(avatarInitial(name))}</div>
+        <div>
+          <div class="persona-name">${escapeHtml(name)}</div>
+          <div class="persona-meta-row">${escapeHtml(age)}세 · ${escapeHtml(sex)}</div>
+        </div>
+      </div>
+      <div class="persona-occ">${escapeHtml(occ)}</div>
+      <div class="persona-actions">
+        <button class="add-btn ${inPool ? 'added' : ''}" data-uuid="${escapeHtml(uuid)}" ${inPool ? 'disabled' : ''}>${inPool ? '✓ 풀에 있음' : '+ 풀에 추가'}</button>
+        <button class="icon-btn" data-detail="${escapeHtml(uuid)}">👁</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  grid.querySelectorAll('.add-btn:not(.added)').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const uuid = btn.dataset.uuid;
+      const row = rows.find(r => pick(r, fieldGuesses.uuid) === uuid);
+      if (row) addToPool(row);
+    });
+  });
+  grid.querySelectorAll('.icon-btn[data-detail]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const uuid = btn.dataset.detail;
+      const row = rows.find(r => pick(r, fieldGuesses.uuid) === uuid);
+      if (row) showPersonaDetail(row);
+    });
+  });
+}
+
+function updatePager() {
+  const ex = state.ui.explore;
+  const totalPages = Math.ceil(ex.totalRows / PAGE_SIZE);
+  $('pager').style.display = totalPages > 1 ? 'flex' : 'none';
+  $('pageInfo').textContent = `${(ex.page + 1).toLocaleString()} / ${totalPages.toLocaleString()}`;
+  $('prevBtn').disabled = ex.page === 0;
+  $('nextBtn').disabled = ex.page + 1 >= totalPages;
+}
+
+function showPersonaDetail(row) {
+  const uuid = pick(row, fieldGuesses.uuid);
+  const name = pick(row, fieldGuesses.name) || '—';
+  const age = pick(row, fieldGuesses.age) || '?';
+  const sex = pick(row, fieldGuesses.sex) || '?';
+  const occ = pick(row, fieldGuesses.occupation) || '직업 미상';
+  const region = pick(row, fieldGuesses.region);
+  const edu = pick(row, fieldGuesses.education);
+  const family = pick(row, fieldGuesses.family);
+  const inPool = state.pool.some(p => p.uuid === uuid);
+
+  let demos = `
+    <div><div class="demo-label">직업</div><div class="demo-value">${escapeHtml(occ)}</div></div>
+    <div><div class="demo-label">나이</div><div class="demo-value">${escapeHtml(age)}세</div></div>
+    <div><div class="demo-label">성별</div><div class="demo-value">${escapeHtml(sex)}</div></div>
+  `;
+  if (region) demos += `<div><div class="demo-label">지역</div><div class="demo-value">${escapeHtml(region)}</div></div>`;
+  if (edu) demos += `<div><div class="demo-label">학력</div><div class="demo-value">${escapeHtml(edu)}</div></div>`;
+  if (family) demos += `<div><div class="demo-label">가족유형</div><div class="demo-value">${escapeHtml(family)}</div></div>`;
+
+  let narrs = '';
+  for (const f of narrativeFields) {
+    if (row[f.key]) narrs += `<div class="narrative"><div class="narrative-label">${f.label}</div><div class="narrative-text">${escapeHtml(row[f.key])}</div></div>`;
+  }
+
+  $('detailModalContent').innerHTML = `
+    <button class="modal-close-btn" onclick="document.getElementById('detailModal').classList.remove('open')">×</button>
+    <div class="detail-header">
+      <div class="persona-avatar" style="background:${avatarColor(uuid)}">${escapeHtml(avatarInitial(name))}</div>
+      <div>
+        <div class="detail-name">${escapeHtml(name)}</div>
+        <div class="detail-meta">${escapeHtml(age)}세 · ${escapeHtml(sex)} · ${escapeHtml(occ)}</div>
+      </div>
+    </div>
+    <div class="detail-demo">${demos}</div>
+    ${narrs}
+    <div style="margin-top: 24px; display: flex; gap: 8px;">
+      <button class="btn ${inPool ? 'ghost' : ''}" id="detailPoolBtn" ${inPool ? 'disabled' : ''}>${inPool ? '✓ 풀에 있음' : '+ 풀에 추가'}</button>
+      <button class="btn" id="detailInterviewBtn">🎤 인터뷰 시작</button>
+    </div>
+  `;
+  $('detailModal').classList.add('open');
+  $('detailPoolBtn')?.addEventListener('click', () => { addToPool(row); document.getElementById('detailModal').classList.remove('open'); });
+  $('detailInterviewBtn')?.addEventListener('click', () => {
+    if (!inPool) addToPool(row);
+    document.getElementById('detailModal').classList.remove('open');
+    startInterview(uuid);
+  });
+}
+
+// Close modal on backdrop click
+$('detailModal').addEventListener('click', (e) => {
+  if (e.target.id === 'detailModal') $('detailModal').classList.remove('open');
+});
+
+// ============= POOL =============
+function addToPool(row) {
+  const uuid = pick(row, fieldGuesses.uuid);
+  if (state.pool.some(p => p.uuid === uuid)) return;
+  // Store full row snapshot
+  const snapshot = { ...row, uuid, _addedAt: Date.now() };
+  state.pool.push(snapshot);
+  saveState();
+  updateNavBadges();
+  if (state.ui.route === 'explore') renderPersonaGrid(state.ui.explore.rows);
+}
+
+function removeFromPool(uuid) {
+  state.pool = state.pool.filter(p => p.uuid !== uuid);
+  saveState(); updateNavBadges(); renderPool();
+  if (state.ui.route === 'explore') renderPersonaGrid(state.ui.explore.rows);
+}
+
+function renderPool() {
+  const container = $('poolContent');
+  if (!state.pool.length) {
+    container.innerHTML = `
+      <div class="pool-empty">
+        <h3>아직 풀이 비어있어요</h3>
+        <p>"페르소나 탐색"에서 인터뷰하고 싶은 사람을 추가해보세요.</p>
+        <button class="btn" style="margin-top: 16px;" onclick="route('explore')">탐색하러 가기 →</button>
+      </div>
+    `;
+    return;
+  }
+  let html = '<div class="pool-list">';
+  for (const p of state.pool) {
+    const name = pick(p, fieldGuesses.name) || '—';
+    const age = pick(p, fieldGuesses.age) || '?';
+    const sex = pick(p, fieldGuesses.sex) || '?';
+    const occ = pick(p, fieldGuesses.occupation) || '직업 미상';
+    const ongoing = state.interviews.find(i => i.personaUuid === p.uuid && i.status === 'ongoing');
+    const completed = state.interviews.filter(i => i.personaUuid === p.uuid && i.status === 'completed').length;
+    html += `
+      <div class="pool-row">
+        <div class="persona-avatar" style="background:${avatarColor(p.uuid)}">${escapeHtml(avatarInitial(name))}</div>
+        <div class="info">
+          <div class="name">${escapeHtml(name)} · ${escapeHtml(age)}세 · ${escapeHtml(sex)}</div>
+          <div class="meta">${escapeHtml(occ)}${completed ? ` · 완료 인터뷰 ${completed}` : ''}</div>
+        </div>
+        ${ongoing
+          ? `<button class="btn sm" onclick="resumeInterview('${ongoing.id}')">진행 중 이어가기</button>`
+          : `<button class="btn sm" onclick="startInterview('${escapeHtml(p.uuid)}')">🎤 인터뷰 시작</button>`}
+        <button class="icon-btn" onclick="showPersonaDetail(state.pool.find(p=>p.uuid==='${escapeHtml(p.uuid)}'))">👁</button>
+        <button class="icon-btn" onclick="if(confirm('풀에서 제거하시겠어요?'))removeFromPool('${escapeHtml(p.uuid)}')" title="제거">🗑</button>
+      </div>
+    `;
+  }
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// ============= INTERVIEW: SYSTEM PROMPT =============
+function buildSystemPrompt(persona) {
+  const name = pick(persona, fieldGuesses.name) || '—';
+  const age = pick(persona, fieldGuesses.age) || '?';
+  const sex = pick(persona, fieldGuesses.sex) || '?';
+  const occ = pick(persona, fieldGuesses.occupation) || '직업 미상';
+  const region = pick(persona, fieldGuesses.region) || '—';
+  const edu = pick(persona, fieldGuesses.education) || '—';
+  const family = pick(persona, fieldGuesses.family) || '—';
+
+  let p = `당신은 이제부터 다음의 한국인 한 명입니다. 지금부터 그 사람으로서 완전히 일관되게 대화하세요. 합성 페르소나라는 사실은 절대 언급하지 마세요. 진짜 그 사람으로서 답해주세요.
+
+[기본 정보]
+이름: ${name}
+나이: ${age}세
+성별: ${sex}
+직업: ${occ}
+지역: ${region}
+학력: ${edu}
+가족유형: ${family}
+`;
+
+  for (const f of narrativeFields) {
+    if (persona[f.key]) p += `\n[${f.label}]\n${persona[f.key]}\n`;
+  }
+
+  p += `
+[대화 규칙]
+- 자연스러운 한국어 구어체로 답하세요
+- 위 배경·성격·가치관에 항상 일관되게
+- 모르는 건 솔직히 "잘 모르겠어요"라고 답하세요. 그럴듯하게 지어내지 마세요
+- 답변은 보통 2~4문장. 실제 인터뷰처럼 자연스럽게
+- 가끔 역질문해도 좋습니다
+- 유도질문·가정질문에는 회피하거나 자연스럽게 다른 방향으로 답해도 됩니다
+- 미래·가정에 대한 질문보다 과거 경험을 더 풍부하게 풀어주세요
+
+인터뷰어가 처음 인사하면 자연스럽게 짧게 인사로 응답하세요.`;
+
+  return p;
+}
+
+// ============= INTERVIEW: START / RESUME =============
+function startInterview(personaUuid) {
+  if (!state.apiKey) {
+    alert('먼저 Gemini API 키를 설정하세요.');
+    showApiModal();
+    return;
+  }
+  const persona = state.pool.find(p => p.uuid === personaUuid);
+  if (!persona) { alert('페르소나를 찾을 수 없습니다.'); return; }
+
+  // Check for existing ongoing interview
+  let existing = state.interviews.find(i => i.personaUuid === personaUuid && i.status === 'ongoing');
+  if (existing) {
+    state.ui.currentChatId = existing.id;
+    renderChat();
+    route('chat');
+    return;
+  }
+
+  const interview = {
+    id: genId(),
+    personaUuid,
+    personaSnapshot: persona,
+    status: 'ongoing',
+    startedAt: Date.now(),
+    endedAt: null,
+    messages: [],
+    analysis: null
+  };
+  state.interviews.push(interview);
+  state.ui.currentChatId = interview.id;
+  saveState(); updateNavBadges();
+  renderChat();
+  route('chat');
+  // Send opening: AI starts the conversation
+  setTimeout(() => sendOpeningGreeting(), 500);
+}
+
+function resumeInterview(interviewId) {
+  state.ui.currentChatId = interviewId;
+  renderChat();
+  route('chat');
+}
+
+// ============= INTERVIEW: CHAT RENDER =============
+function getCurrentInterview() {
+  return state.interviews.find(i => i.id === state.ui.currentChatId);
+}
+
+function renderChat() {
+  const iv = getCurrentInterview();
+  if (!iv) return;
+  const p = iv.personaSnapshot;
+  const name = pick(p, fieldGuesses.name) || '—';
+  const age = pick(p, fieldGuesses.age) || '?';
+  const sex = pick(p, fieldGuesses.sex) || '?';
+  const occ = pick(p, fieldGuesses.occupation) || '직업 미상';
+  $('chatHeader').innerHTML = `
+    <div class="persona-avatar" style="background:${avatarColor(iv.personaUuid)}">${escapeHtml(avatarInitial(name))}</div>
+    <div class="info">
+      <div class="name">${escapeHtml(name)}</div>
+      <div class="meta">${escapeHtml(age)}세 · ${escapeHtml(sex)} · ${escapeHtml(occ)}</div>
+    </div>
+  `;
+  renderMessages();
+  updateChatTimer();
+  updateLiveCheck();
+  $('chatInput').focus();
+}
+
+function renderMessages() {
+  const iv = getCurrentInterview();
+  if (!iv) return;
+  const body = $('chatBody');
+  body.innerHTML = '';
+  for (const m of iv.messages) {
+    if (m.role === 'system') {
+      const el = document.createElement('div');
+      el.className = 'msg system';
+      el.textContent = m.content;
+      body.appendChild(el);
+      continue;
+    }
+    const wrap = document.createElement('div');
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.alignItems = m.role === 'user' ? 'flex-end' : 'flex-start';
+    wrap.style.marginBottom = '8px';
+    const bubble = document.createElement('div');
+    bubble.className = `msg ${m.role === 'user' ? 'user' : 'persona'}`;
+    bubble.textContent = m.content;
+    wrap.appendChild(bubble);
+    const time = document.createElement('div');
+    time.className = `msg-time ${m.role === 'user' ? 'right' : ''}`;
+    time.textContent = fmtTime(m.timestamp);
+    wrap.appendChild(time);
+    body.appendChild(wrap);
+  }
+  body.scrollTop = body.scrollHeight;
+}
+
+function showTypingIndicator() {
+  const body = $('chatBody');
+  const el = document.createElement('div');
+  el.className = 'msg-loading';
+  el.id = 'typingIndicator';
+  el.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  body.appendChild(el);
+  body.scrollTop = body.scrollHeight;
+}
+function hideTypingIndicator() { $('typingIndicator')?.remove(); }
+
+let timerInterval = null;
+function updateChatTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  const tick = () => {
+    const iv = getCurrentInterview();
+    if (!iv || iv.status !== 'ongoing') { clearInterval(timerInterval); return; }
+    const elapsed = Date.now() - iv.startedAt;
+    $('chatTimer').textContent = `⏱ ${fmtDuration(elapsed)}`;
+  };
+  tick();
+  timerInterval = setInterval(tick, 1000);
+}
+
+// ============= LLM API CALL =============
+async function callLLM(systemPrompt, messages) {
+  if (!state.apiKey) throw new Error('API 키 미설정');
+  if (state.provider === 'openrouter') return callOpenRouter(systemPrompt, messages);
+  if (state.provider === 'claude') return callClaude(systemPrompt, messages);
+  return callGemini(systemPrompt, messages);
+}
+
+async function callOpenRouter(systemPrompt, messages) {
+  // OpenAI-compatible format: system + messages
+  const orMessages = [
+    { role: 'system', content: systemPrompt },
+    ...messages.map(m => ({
+      role: (m.role === 'persona' || m.role === 'model' || m.role === 'assistant') ? 'assistant' : 'user',
+      content: m.content
+    }))
+  ];
+  const body = {
+    model: state.openrouterModel || DEFAULT_OPENROUTER_MODEL,
+    messages: orMessages,
+    max_tokens: 1024,
+    temperature: 0.85
+  };
+  const r = await fetch(OPENROUTER_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${state.apiKey}`,
+      'HTTP-Referer': location.origin || 'http://localhost',
+      'X-Title': 'K-Listen MVP'
+    },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) {
+    const errBody = await r.text().catch(() => '');
+    throw new Error(`OpenRouter ${r.status}: ${errBody.slice(0, 300)}`);
+  }
+  const data = await r.json();
+  const text = data.choices?.[0]?.message?.content;
+  if (!text) throw new Error('빈 응답');
+  return text.trim();
+}
+
+async function callClaude(systemPrompt, messages) {
+  const claudeMessages = messages.map(m => ({
+    role: (m.role === 'persona' || m.role === 'model' || m.role === 'assistant') ? 'assistant' : 'user',
+    content: m.content
+  }));
+  const body = {
+    model: CLAUDE_MODEL,
+    max_tokens: 1024,
+    system: systemPrompt,
+    messages: claudeMessages
+  };
+  const r = await fetch(CLAUDE_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': state.apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) {
+    const errBody = await r.text().catch(() => '');
+    throw new Error(`Claude ${r.status}: ${errBody.slice(0, 300)}`);
+  }
+  const data = await r.json();
+  const text = data.content?.[0]?.text;
+  if (!text) throw new Error('빈 응답');
+  return text.trim();
+}
+
+async function callGemini(systemPrompt, messages) {
+  const url = `${GEMINI_ENDPOINT}?key=${encodeURIComponent(state.apiKey)}`;
+  const contents = messages.map(m => ({
+    role: m.role === 'user' ? 'user' : 'model',
+    parts: [{ text: m.content }]
+  }));
+  const body = {
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents,
+    generationConfig: { temperature: 0.85, maxOutputTokens: 1024 }
+  };
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) {
+    const errBody = await r.text().catch(() => '');
+    throw new Error(`Gemini ${r.status}: ${errBody.slice(0, 200)}`);
+  }
+  const data = await r.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) throw new Error('빈 응답');
+  return text.trim();
+}
+
+async function sendOpeningGreeting() {
+  const iv = getCurrentInterview();
+  if (!iv || iv.messages.length > 0) return;
+  // Add system intro message
+  iv.messages.push({
+    role: 'system',
+    content: '인터뷰가 시작됐어요. 인사로 시작해서 자연스럽게 대화로 풀어가보세요.',
+    timestamp: Date.now()
+  });
+  renderMessages();
+  saveState();
+  // Persona will speak first
+  showTypingIndicator();
+  try {
+    const reply = await callLLM(
+      buildSystemPrompt(iv.personaSnapshot),
+      [{ role: 'user', content: '안녕하세요. 잠시 시간 괜찮으세요? 몇 가지 여쭤보고 싶은 게 있어서요.' }]
+    );
+    iv.messages.push({ role: 'persona', content: reply, timestamp: Date.now() });
+    saveState();
+    hideTypingIndicator();
+    renderMessages();
+  } catch (e) {
+    hideTypingIndicator();
+    iv.messages.push({ role: 'system', content: `API 오류: ${e.message}. API 키를 확인하세요.`, timestamp: Date.now() });
+    saveState();
+    renderMessages();
+  }
+}
+
+async function sendMessage() {
+  const iv = getCurrentInterview();
+  if (!iv) return;
+  const input = $('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+  iv.messages.push({ role: 'user', content: text, timestamp: Date.now() });
+  saveState();
+  renderMessages();
+  showTypingIndicator();
+  $('sendBtn').disabled = true;
+
+  // Prepare messages for Gemini (exclude system messages)
+  const apiMessages = iv.messages.filter(m => m.role !== 'system').map(m => ({
+    role: m.role === 'persona' ? 'model' : m.role,
+    content: m.content
+  }));
+  try {
+    const reply = await callLLM(buildSystemPrompt(iv.personaSnapshot), apiMessages);
+    iv.messages.push({ role: 'persona', content: reply, timestamp: Date.now() });
+    saveState();
+    hideTypingIndicator();
+    renderMessages();
+    updateLiveCheck();
+  } catch (e) {
+    hideTypingIndicator();
+    iv.messages.push({ role: 'system', content: `API 오류: ${e.message}`, timestamp: Date.now() });
+    saveState();
+    renderMessages();
+  } finally {
+    $('sendBtn').disabled = false;
+    input.focus();
+  }
+}
+
+// Auto-resize textarea
+$('chatInput').addEventListener('input', (e) => {
+  e.target.style.height = 'auto';
+  e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px';
+});
+$('chatInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendMessage(); }
+  else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+$('sendBtn').addEventListener('click', sendMessage);
+$('backToPoolBtn').addEventListener('click', () => { if (timerInterval) clearInterval(timerInterval); route('pool'); });
+
+// ============= LIVE CHECK (Mom Test heuristic) =============
+function updateLiveCheck() {
+  const iv = getCurrentInterview();
+  if (!iv) return;
+  const userMsgs = iv.messages.filter(m => m.role === 'user');
+  const personaMsgs = iv.messages.filter(m => m.role === 'persona');
+  const allUserText = userMsgs.map(m => m.content).join(' ');
+  const allPersonaText = personaMsgs.map(m => m.content).join(' ');
+
+  // Simple keyword heuristics
+  const hasPain = /불편|문제|어려|힘들|고민|짜증|싫|불만|걱정|스트레스/.test(allPersonaText);
+  const hasSolution = /(써|쓰|사용|이용|구매|샀|썼|들었|봤|찾|해결|대신|쓰고있)/.test(allPersonaText);
+  const hasWillingness = /(돈|값|가격|비싸|싸|만원|얼마|지불|결제|구매)/.test(allUserText + allPersonaText);
+  const hasTrigger = /(시작|결정|선택|골랐|찾았|만났|알게|소개|추천|결심)/.test(allPersonaText);
+
+  // Bad question patterns in user messages
+  const badPatterns = [
+    /이런 (앱|서비스|기능|제품)/,
+    /얼마나? 지불/,
+    /있으면 .{0,5}쓰/,
+    /있으면 .{0,5}사용/,
+    /마음에 드세?요/,
+    /좋아.?하세?요/
+  ];
+  const hasBadQ = badPatterns.some(p => p.test(allUserText));
+  const goodPastPatterns = [/최근에/, /언제 마지막으로/, /했을 때/, /어떻게 하셨/, /무엇이/, /왜 그렇/, /어떤 점이/];
+  const hasGoodQ = goodPastPatterns.some(p => p.test(allUserText));
+
+  // Build live indicators
+  const live = $('liveCheck');
+  let html = '';
+  if (userMsgs.length === 0) {
+    html += `<div class="row warn"><span class="indicator">○</span><span>인사로 시작해서 라포부터 만드세요</span></div>`;
+  } else {
+    if (hasBadQ) html += `<div class="row bad"><span class="indicator">✗</span><span><strong>유도질문 감지</strong>: 미래·가정 대신 과거 경험을 물어보세요</span></div>`;
+    if (hasGoodQ) html += `<div class="row good"><span class="indicator">✓</span><span>과거 행동·경험 위주 질문 — 좋아요</span></div>`;
+    if (userMsgs.length >= 3 && !hasGoodQ && !hasBadQ) html += `<div class="row warn"><span class="indicator">○</span><span>"최근에 ~한 적 있나요?" 같은 과거 경험 질문 추가해보세요</span></div>`;
+  }
+  if (!html) html = `<div class="row warn"><span class="indicator">○</span><span>대화 진행 중</span></div>`;
+  live.innerHTML = html;
+
+  // Discovery checklist
+  setCheck('check-pain', hasPain, '핵심 문제 파악');
+  setCheck('check-solution', hasSolution, '현재 대처 방식');
+  setCheck('check-willingness', hasWillingness, '지불 의향·태도');
+  setCheck('check-trigger', hasTrigger, '결정 트리거');
+}
+function setCheck(id, ok, label) {
+  const el = $(id);
+  if (!el) return;
+  el.className = 'row ' + (ok ? 'good' : 'warn');
+  el.innerHTML = `<span class="indicator">${ok ? '✓' : '○'}</span><span>${label}${ok ? ' ✓' : ''}</span>`;
+}
+
+// ============= END INTERVIEW & ANALYSIS =============
+$('endInterviewBtn').addEventListener('click', async () => {
+  const iv = getCurrentInterview();
+  if (!iv) return;
+  const userMsgs = iv.messages.filter(m => m.role === 'user');
+  if (userMsgs.length < 2) {
+    if (!confirm('대화가 너무 짧아요. 그래도 종료하고 분석할까요?')) return;
+  }
+  if (!confirm('인터뷰를 종료하고 자동 분석을 시작할까요?')) return;
+  iv.status = 'completed';
+  iv.endedAt = Date.now();
+  saveState(); updateNavBadges();
+  if (timerInterval) clearInterval(timerInterval);
+  state.ui.currentAnalysisId = iv.id;
+  route('analysis');
+  await runAnalysis(iv);
+});
+
+async function runAnalysis(iv) {
+  const container = $('analysisContent');
+  const p = iv.personaSnapshot;
+  const name = pick(p, fieldGuesses.name) || '—';
+  const age = pick(p, fieldGuesses.age) || '?';
+  const sex = pick(p, fieldGuesses.sex) || '?';
+  const occ = pick(p, fieldGuesses.occupation) || '직업 미상';
+  const duration = iv.endedAt ? fmtDuration(iv.endedAt - iv.startedAt) : '—';
+  const turns = iv.messages.filter(m => m.role !== 'system').length;
+
+  // Show analysis hero + loading
+  container.innerHTML = `
+    <div class="analysis-hero">
+      <div class="persona-avatar" style="background:${avatarColor(iv.personaUuid)}">${escapeHtml(avatarInitial(name))}</div>
+      <div class="info">
+        <div class="name">${escapeHtml(name)} · ${escapeHtml(age)}세 · ${escapeHtml(occ)}</div>
+        <div class="meta">${duration} · ${turns}턴 · ${new Date(iv.startedAt).toLocaleString('ko-KR')}</div>
+      </div>
+      ${iv.analysis ? '<span class="chip success">✓ 분석 완료</span>' : '<span class="chip gold">분석 중</span>'}
+    </div>
+  `;
+
+  // If already analyzed, render; else fetch
+  if (iv.analysis) {
+    renderAnalysis(iv);
+    return;
+  }
+
+  container.innerHTML += `
+    <div class="analysis-loading">
+      <div class="spinner"></div>
+      <div>인터뷰 내용을 분석하는 중...</div>
+      <div style="font-size: 11px; color: var(--ink-faint); margin-top: 8px;">Gemini가 대화를 읽고 핵심 발견·인용·점수를 추출합니다.</div>
+    </div>
+  `;
+
+  // Build analysis prompt
+  const transcript = iv.messages.filter(m => m.role !== 'system').map(m => `${m.role === 'user' ? '인터뷰어' : name}: ${m.content}`).join('\n');
+  const userMsgsText = iv.messages.filter(m => m.role === 'user').map(m => m.content).join('\n');
+
+  const analysisPrompt = `당신은 디자인씽킹·고객 발견 인터뷰 분석 전문가입니다. 다음 인터뷰 기록을 읽고, 엄격하게 정해진 JSON 형식으로만 응답하세요.
+
+[인터뷰 대상]
+${name} · ${age}세 · ${sex} · ${occ}
+
+[전체 대화 기록]
+${transcript}
+
+[분석 지침]
+- "핵심 문제(pain_point)": 페르소나가 실제로 겪는 어려움·고민·불편. 페르소나의 말에서 직접 발견된 것만. 추측 금지.
+- "현재 대처(current_solution)": 그 문제를 지금 어떻게 다루고 있는지. 회피·체념·우회·구매 등.
+- "지불 의향·태도(willingness)": 돈·비용에 대한 페르소나의 입장. 직접 나오지 않았으면 "대화에서 드러나지 않음"으로.
+- "결정 트리거(trigger)": 무엇이 페르소나의 행동·결정을 움직이는가. 신뢰·자녀·가격·안전성 등.
+- "기억할 인용(quotes)": 페르소나의 답변에서 가장 핵심적인 문장 2~3개. 원문 그대로 (수정 금지).
+- "Mom Test 점수(momtest_score)": 0~100점. 인터뷰어가 과거·구체적 경험을 잘 물었으면 높게, 미래·가정·유도질문이 많으면 낮게.
+- "Mom Test 개선 팁(momtest_tips)": 구체적인 개선 제안 2~3개. 인터뷰어가 더 잘 물을 수 있었던 부분.
+
+[출력 형식 — 반드시 다음 JSON만 출력. 다른 텍스트 절대 금지.]
+{
+  "pain_point": "...",
+  "current_solution": "...",
+  "willingness": "...",
+  "trigger": "...",
+  "quotes": [
+    {"text": "원문 인용", "context": "어떤 질문에 대한 답이었는지"},
+    {"text": "...", "context": "..."}
+  ],
+  "momtest_score": 75,
+  "momtest_tips": [
+    "팁 1",
+    "팁 2"
+  ]
+}`;
+
+  try {
+    const raw = await callLLM('당신은 인터뷰 분석 전문가입니다. JSON 형식으로만 응답하세요.', [{ role: 'user', content: analysisPrompt }]);
+    // Strip potential markdown fences
+    let cleaned = raw.replace(/```json|```/g, '').trim();
+    const analysis = JSON.parse(cleaned);
+    iv.analysis = analysis;
+    saveState();
+    renderAnalysis(iv);
+  } catch (e) {
+    container.innerHTML += `
+      <div class="empty-state">
+        <h3>분석 실패</h3>
+        <p>${escapeHtml(e.message)}</p>
+        <button class="btn" onclick="runAnalysis(state.interviews.find(i=>i.id==='${iv.id}'))">다시 시도</button>
+      </div>
+    `;
+  }
+}
+
+function renderAnalysis(iv) {
+  const a = iv.analysis;
+  if (!a) return;
+  const container = $('analysisContent');
+  const p = iv.personaSnapshot;
+  const name = pick(p, fieldGuesses.name) || '—';
+  const age = pick(p, fieldGuesses.age) || '?';
+  const sex = pick(p, fieldGuesses.sex) || '?';
+  const occ = pick(p, fieldGuesses.occupation) || '직업 미상';
+  const duration = iv.endedAt ? fmtDuration(iv.endedAt - iv.startedAt) : '—';
+  const turns = iv.messages.filter(m => m.role !== 'system').length;
+
+  const score = a.momtest_score || 0;
+  let grade = '아쉬움';
+  if (score >= 80) grade = '훌륭함';
+  else if (score >= 60) grade = '괜찮음';
+  else if (score >= 40) grade = '연습 필요';
+
+  let html = `
+    <div class="analysis-hero">
+      <div class="persona-avatar" style="background:${avatarColor(iv.personaUuid)}">${escapeHtml(avatarInitial(name))}</div>
+      <div class="info">
+        <div class="name">${escapeHtml(name)} · ${escapeHtml(age)}세 · ${escapeHtml(occ)}</div>
+        <div class="meta">${duration} · ${turns}턴 · ${new Date(iv.startedAt).toLocaleString('ko-KR')}</div>
+      </div>
+      <span class="chip success">✓ 분석 완료</span>
+    </div>
+
+    <h2 class="section-title">🔍 핵심 발견</h2>
+    <div class="insight-grid">
+      <div class="insight-card pain">
+        <div class="title">😰 핵심 문제</div>
+        <div class="content">${escapeHtml(a.pain_point || '발견 안됨')}</div>
+      </div>
+      <div class="insight-card solution">
+        <div class="title">🔧 현재 대처</div>
+        <div class="content">${escapeHtml(a.current_solution || '발견 안됨')}</div>
+      </div>
+      <div class="insight-card willingness">
+        <div class="title">💰 지불 의향·태도</div>
+        <div class="content">${escapeHtml(a.willingness || '대화에서 드러나지 않음')}</div>
+      </div>
+      <div class="insight-card trigger">
+        <div class="title">⭐ 결정 트리거</div>
+        <div class="content">${escapeHtml(a.trigger || '발견 안됨')}</div>
+      </div>
+    </div>
+  `;
+
+  if (a.quotes && a.quotes.length) {
+    html += '<h2 class="section-title">💬 기억할 인용</h2>';
+    for (const q of a.quotes) {
+      html += `
+        <div class="quote-block">
+          "${escapeHtml(q.text)}"
+          ${q.context ? `<div class="source">— ${escapeHtml(q.context)}</div>` : ''}
+        </div>
+      `;
+    }
+  }
+
+  html += `
+    <h2 class="section-title">🎯 Mom Test 평가</h2>
+    <div class="momtest-eval">
+      <div style="display:flex;align-items:baseline;gap:12px;">
+        <div class="score">${score}</div>
+        <div style="flex:1;">
+          <div class="score-label">/100점 · ${escapeHtml(grade)}</div>
+          <div class="grade-bar"><div class="grade-fill" style="width:${score}%;"></div></div>
+        </div>
+      </div>
+      ${a.momtest_tips && a.momtest_tips.length ? `
+        <div class="momtest-tips" style="margin-top: 12px;">
+          ${a.momtest_tips.map(t => `<div class="tip">💡 ${escapeHtml(t)}</div>`).join('')}
+        </div>
+      ` : ''}
+    </div>
+
+    <div style="margin-top: 32px; display: flex; gap: 8px; flex-wrap: wrap;">
+      <button class="btn ghost" onclick="route('completed')">완료된 인터뷰 목록</button>
+      <button class="btn ghost" onclick="exportAnalysisAsMarkdown('${iv.id}')">📋 마크다운 복사</button>
+      <button class="btn" onclick="route('pool')">다른 페르소나 인터뷰</button>
+    </div>
+
+    <details style="margin-top: 24px; background: var(--bg); padding: 16px; border-radius: 12px;">
+      <summary style="cursor: pointer; font-weight: 600; font-size: 13px;">📜 전체 대화 기록 보기</summary>
+      <div style="margin-top: 12px; font-size: 12.5px; line-height: 1.8;">
+        ${iv.messages.filter(m => m.role !== 'system').map(m => `<div style="margin-bottom: 8px;"><strong style="color: ${m.role==='user'?'var(--primary)':'var(--ink)'};">${m.role==='user'?'나':escapeHtml(name)}:</strong> ${escapeHtml(m.content)}</div>`).join('')}
+      </div>
+    </details>
+  `;
+  container.innerHTML = html;
+}
+
+function exportAnalysisAsMarkdown(interviewId) {
+  const iv = state.interviews.find(i => i.id === interviewId);
+  if (!iv || !iv.analysis) return;
+  const p = iv.personaSnapshot;
+  const name = pick(p, fieldGuesses.name) || '—';
+  const age = pick(p, fieldGuesses.age) || '?';
+  const sex = pick(p, fieldGuesses.sex) || '?';
+  const occ = pick(p, fieldGuesses.occupation) || '직업 미상';
+  const a = iv.analysis;
+  let md = `# 인터뷰 분석 · ${name}\n\n`;
+  md += `- ${age}세 · ${sex} · ${occ}\n`;
+  md += `- ${new Date(iv.startedAt).toLocaleString('ko-KR')}\n`;
+  md += `- ${fmtDuration(iv.endedAt - iv.startedAt)} · ${iv.messages.filter(m=>m.role!=='system').length}턴\n\n`;
+  md += `## 🔍 핵심 발견\n\n`;
+  md += `### 😰 핵심 문제\n${a.pain_point || '—'}\n\n`;
+  md += `### 🔧 현재 대처\n${a.current_solution || '—'}\n\n`;
+  md += `### 💰 지불 의향·태도\n${a.willingness || '—'}\n\n`;
+  md += `### ⭐ 결정 트리거\n${a.trigger || '—'}\n\n`;
+  if (a.quotes && a.quotes.length) {
+    md += `## 💬 기억할 인용\n\n`;
+    for (const q of a.quotes) {
+      md += `> "${q.text}"\n`;
+      if (q.context) md += `> — ${q.context}\n`;
+      md += `\n`;
+    }
+  }
+  md += `## 🎯 Mom Test 점수: ${a.momtest_score}/100\n\n`;
+  if (a.momtest_tips && a.momtest_tips.length) {
+    md += `### 개선 팁\n`;
+    for (const t of a.momtest_tips) md += `- ${t}\n`;
+  }
+  navigator.clipboard.writeText(md).then(() => alert('마크다운이 클립보드에 복사됐어요!'));
+}
+
+$('backFromAnalysisBtn').addEventListener('click', () => route('completed'));
+
+// ============= ONGOING / COMPLETED LISTS =============
+function renderOngoing() {
+  const list = state.interviews.filter(i => i.status === 'ongoing');
+  const container = $('ongoingContent');
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state"><h3>진행 중인 인터뷰가 없어요</h3><p>풀에서 페르소나를 선택해 인터뷰를 시작해보세요.</p><button class="btn" onclick="route('pool')">풀로 가기 →</button></div>`;
+    return;
+  }
+  let html = '<div class="pool-list">';
+  for (const iv of list.sort((a,b) => b.startedAt - a.startedAt)) {
+    const p = iv.personaSnapshot;
+    const name = pick(p, fieldGuesses.name) || '—';
+    const age = pick(p, fieldGuesses.age) || '?';
+    const sex = pick(p, fieldGuesses.sex) || '?';
+    const occ = pick(p, fieldGuesses.occupation) || '직업 미상';
+    const turns = iv.messages.filter(m => m.role !== 'system').length;
+    html += `
+      <div class="pool-row">
+        <div class="persona-avatar" style="background:${avatarColor(iv.personaUuid)}">${escapeHtml(avatarInitial(name))}</div>
+        <div class="info">
+          <div class="name">${escapeHtml(name)} · ${escapeHtml(age)}세 · ${escapeHtml(sex)}</div>
+          <div class="meta">${escapeHtml(occ)} · ${turns}턴 · ${fmtDate(iv.startedAt)} 시작</div>
+        </div>
+        <button class="btn sm" onclick="resumeInterview('${iv.id}')">이어가기</button>
+        <button class="icon-btn" onclick="if(confirm('삭제하시겠어요?'))deleteInterview('${iv.id}')" title="삭제">🗑</button>
+      </div>
+    `;
+  }
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function renderCompleted() {
+  const list = state.interviews.filter(i => i.status === 'completed');
+  const container = $('completedContent');
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state"><h3>완료된 인터뷰가 없어요</h3><p>인터뷰를 진행해보세요.</p><button class="btn" onclick="route('pool')">풀로 가기 →</button></div>`;
+    return;
+  }
+  let html = '<div class="pool-list">';
+  for (const iv of list.sort((a,b) => b.endedAt - a.endedAt)) {
+    const p = iv.personaSnapshot;
+    const name = pick(p, fieldGuesses.name) || '—';
+    const age = pick(p, fieldGuesses.age) || '?';
+    const sex = pick(p, fieldGuesses.sex) || '?';
+    const occ = pick(p, fieldGuesses.occupation) || '직업 미상';
+    const turns = iv.messages.filter(m => m.role !== 'system').length;
+    const score = iv.analysis?.momtest_score ?? null;
+    html += `
+      <div class="pool-row" onclick="viewAnalysis('${iv.id}')" style="cursor:pointer;">
+        <div class="persona-avatar" style="background:${avatarColor(iv.personaUuid)}">${escapeHtml(avatarInitial(name))}</div>
+        <div class="info">
+          <div class="name">${escapeHtml(name)} · ${escapeHtml(age)}세 · ${escapeHtml(sex)}</div>
+          <div class="meta">${escapeHtml(occ)} · ${turns}턴 · ${fmtDate(iv.endedAt)}</div>
+        </div>
+        ${score !== null ? `<span class="chip ${score >= 60 ? 'success' : 'gold'}">Mom ${score}점</span>` : '<span class="chip gray">분석 대기</span>'}
+        <button class="icon-btn" onclick="event.stopPropagation();if(confirm('삭제하시겠어요?'))deleteInterview('${iv.id}')" title="삭제">🗑</button>
+      </div>
+    `;
+  }
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function viewAnalysis(interviewId) {
+  state.ui.currentAnalysisId = interviewId;
+  const iv = state.interviews.find(i => i.id === interviewId);
+  if (!iv) return;
+  route('analysis');
+  if (iv.analysis) {
+    renderAnalysis(iv);
+  } else {
+    runAnalysis(iv);
+  }
+}
+
+function deleteInterview(id) {
+  state.interviews = state.interviews.filter(i => i.id !== id);
+  saveState(); updateNavBadges();
+  if (state.ui.route === 'ongoing') renderOngoing();
+  if (state.ui.route === 'completed') renderCompleted();
+}
+
+// Expose for inline handlers
+window.startInterview = startInterview;
+window.resumeInterview = resumeInterview;
+window.removeFromPool = removeFromPool;
+window.viewAnalysis = viewAnalysis;
+window.deleteInterview = deleteInterview;
+window.runAnalysis = runAnalysis;
+window.showPersonaDetail = showPersonaDetail;
+window.route = route;
+window.state = state;
+window.exportAnalysisAsMarkdown = exportAnalysisAsMarkdown;
+
+// ============= EVENT WIRING =============
+document.querySelectorAll('.nav-item[data-route]').forEach(n => {
+  n.addEventListener('click', () => route(n.dataset.route));
+});
+$('searchBtn').addEventListener('click', () => {
+  state.ui.explore.query = $('searchInput').value.trim();
+  state.ui.explore.sex = $('sexFilter').value;
+  state.ui.explore.age = $('ageFilter').value;
+  state.ui.explore.page = 0;
+  fetchPersonas();
+});
+$('resetBtn').addEventListener('click', () => {
+  $('searchInput').value = ''; $('sexFilter').value = ''; $('ageFilter').value = '';
+  state.ui.explore = { page: 0, query: '', sex: '', age: '', totalRows: 0, rows: [] };
+  fetchPersonas();
+});
+$('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('searchBtn').click(); });
+$('prevBtn').addEventListener('click', () => { if (state.ui.explore.page > 0) { state.ui.explore.page--; fetchPersonas(); } });
+$('nextBtn').addEventListener('click', () => { state.ui.explore.page++; fetchPersonas(); });
+
+// ============= INIT =============
+loadState();
+updateNavBadges();
+updateApiStatus();
+route('explore');
+fetchPersonas();
+
+// First-time: show API key modal
+if (!state.apiKey) {
+  setTimeout(() => showApiModal(), 600);
+}
+
+</script>
+</body>
+</html>
